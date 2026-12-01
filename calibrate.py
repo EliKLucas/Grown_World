@@ -48,6 +48,13 @@ FAMILIES = [  # label, family name, spec, colour, marker
      {"kind": "rewired", "gens": 16, "swaps": 0.02}, "#dd8452", "D"),
     ("grown, fully rewired", "rewired(gens=16,swaps=10)",
      {"kind": "rewired", "gens": 16, "swaps": 10}, "#8c8c8c", "v"),
+    # Step 5: other rewrite rules (worlds.RULES)
+    ("rule: chain", "rule(gens=17,rule=chain)",
+     {"kind": "rule", "rule": "chain", "gens": 17}, "#17becf", "P"),
+    ("rule: fork", "rule(gens=17,rule=fork)",
+     {"kind": "rule", "rule": "fork", "gens": 17}, "#e377c2", "X"),
+    ("rule: fork2", "rule(gens=12,rule=fork2)",
+     {"kind": "rule", "rule": "fork2", "gens": 12}, "#bcbd22", "*"),
 ]
 # Windows [lo, hi]. A world is fitted on a window only if it has data at lo and at hi or
 # hi - 1 (the 2D lattice was run at even radii above 4), and at least 2 radii in between.
@@ -152,6 +159,41 @@ def d_eff(rows, lo, hi, rng, n_boot=500):
     return v, float(np.std(boots))
 
 
+def lattice_line(rows, windows=((2, 4), (3, 6), (4, 7))):
+    """Each non-lattice world against the lattice line at the same window: theta read off
+    the straight line through the two lattices nearest in effective dimension (bracketing
+    it if possible), with the line's error from those two points."""
+    lattices = {f for _, f, spec, *_ in FAMILIES if spec["kind"] == "lattice"}
+    out = []
+    for lo, hi in windows:
+        here = [r for r in rows if (r["lo"], r["hi"]) == (lo, hi)]
+        lat = sorted((r for r in here if r["family"] in lattices), key=lambda r: r["d_eff"])
+        if len(lat) < 2:
+            continue
+        for r in here:
+            if r["family"] in lattices or not np.isfinite(r["d_eff"]):
+                continue
+            d = r["d_eff"]
+            below = [l for l in lat if l["d_eff"] <= d]
+            above = [l for l in lat if l["d_eff"] > d]
+            if below and above:
+                p1, p2, note = below[-1], above[0], ""
+            elif above:
+                p1, p2, note = above[0], above[1], "extrap"
+            else:
+                p1, p2, note = below[-2], below[-1], "extrap"
+            a = (d - p1["d_eff"]) / (p2["d_eff"] - p1["d_eff"])
+            pred = (1 - a) * p1["theta_w"] + a * p2["theta_w"]
+            pred_err = np.hypot((1 - a) * p1["theta_w_err"], a * p2["theta_w_err"])
+            diff = r["theta_w"] - pred
+            diff_err = np.hypot(pred_err, r["theta_w_err"])
+            out.append(dict(label=r["label"], family=r["family"], lo=lo, hi=hi, d=d,
+                            pred=pred, pred_err=pred_err, theta=r["theta_w"],
+                            theta_err=r["theta_w_err"], diff=diff, diff_err=diff_err,
+                            sig=abs(diff) / diff_err, note=note))
+    return out
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     rng = np.random.default_rng(12345)
@@ -195,6 +237,17 @@ def main():
                                  theta_w=w, theta_w_err=we, theta_u=u, theta_u_err=ue, theta_w_err_worlds=wwe,
                                  d_eff=d, d_eff_err=de))
         say()
+
+    say("Lattice line: what a lattice of the same effective dimension gives at the same radii")
+    say("(linear in d between the two nearest lattices; 'extrap' = outside them; error from")
+    say("the two lattice points only)")
+    say(f"  {'world':<28} {'window':>7} {'d_eff':>6}  {'line':>14}  {'measured':>14}  "
+        f"{'difference':>14}  {'sigma':>5}")
+    for line in lattice_line(rows_out):
+        say("  {label:<28} {lo:>3}-{hi:<3} {d:6.2f}  {pred:+6.2f} ± {pred_err:4.2f}  "
+            "{theta:+6.2f} ± {theta_err:4.2f}  {diff:+6.2f} ± {diff_err:4.2f}  "
+            "{sig:5.1f} {note}".format(**line))
+    say()
 
     with open(os.path.join(OUT, "windows.json"), "w", encoding="utf-8") as f:
         json.dump(rows_out, f, indent=1)

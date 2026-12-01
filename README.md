@@ -38,9 +38,9 @@ Run everything from inside this folder (the scripts import each other).
 |---|---|
 | `runner.py` | Parallel, resumable, append-only runner for ball-method samples with exact ground states. |
 | `analyze.py` | Per-point tables (samples, timeout rate, mean \|dE\|), weighted and unweighted theta fits with bootstrap errors, sliding windows, per-world splits. |
-| `calibrate.py` | Steps 2–4: theta over matched windows of R for every world, set against each world's effective dimension over the same radii; figures in `results/calibration/`. Write-ups: `reports/step2_calibration.md`, `reports/step3_grown_theta.md`, `reports/step4_controls.md`. |
+| `calibrate.py` | Steps 2–5: theta over matched windows of R for every world, set against each world's effective dimension over the same radii; figures in `results/calibration/`. Write-ups: `reports/step2_calibration.md` to `reports/step5_rules.md`, and `reports/methods_and_results.md`. |
 | `dimension.py` | Step 1: emergent dimension d(r) out to r = 30 on large grown worlds and lattices (two estimators, saturation checks). Write-up: `reports/step1_dimension.md`. |
-| `worlds.py` | World registry: grown worlds, degree-preserving rewired grown worlds, periodic lattices of any dimension, diluted 3D lattices, rebuilt deterministically from (kind, params, seed). |
+| `worlds.py` | World registry: grown worlds, worlds grown by other rewrite rules (`RULES`), degree-preserving rewired grown worlds, periodic lattices of any dimension, diluted 3D lattices, rebuilt deterministically from (kind, params, seed). |
 | `import_legacy.py` | Converts the legacy `results/*.npy` to `results/legacy.jsonl`, recovering each sample's world, centre and seed by replaying the legacy seeds. |
 | `exact_milp.py` | Exact ground states via integer programming (scipy/HiGHS), with status, gap and bounds. |
 | `ballwall.py` | Boundary-free domain-wall method (ball with two clamped caps) that works on any graph. |
@@ -65,6 +65,11 @@ Run everything from inside this folder (the scripts import each other).
   effect); the fully rewired grown world (same degrees, no short loops) is tree-like and not
   a spin glass at these sizes; a 2%-rewired world, whose effective dimension climbs to 5,
   has a θ that climbs with it, near the lattice line.
+- `reports/step5_rules.md`: three other rewrite rules at R ≤ 7. `chain` and `fork` sit on
+  the lattice line; `fork2` is 2.8σ below it at R 2–4 (and 3.6σ below `fork` at the same
+  dimension), within about 1σ at larger radii. Small-R bias depends on local structure.
+- `reports/methods_and_results.md`: short self-contained note: the method, its
+  calibration, and the results with their limits.
 - `predictions/`: predictions written and committed before the matching data was taken.
 
 ## Results so far
