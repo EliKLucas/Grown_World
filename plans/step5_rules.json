@@ -1,0 +1,8 @@
+{
+  "description": "Step 5 (bounded): three other rewrite rules at R = 2-7, where the ball method is calibrated against lattices. Each keeps mean degree 4 like the grown world. Prediction committed first: predictions/step5_rules.md.",
+  "points": [
+    {"world": {"kind": "rule", "rule": "chain", "gens": 17}, "world_seeds": [0, 1, 2, 3], "R": [2, 3, 4, 5, 6, 7], "samples": [300, 300, 300, 300, 250, 200]},
+    {"world": {"kind": "rule", "rule": "fork", "gens": 17}, "world_seeds": [0, 1, 2, 3], "R": [2, 3, 4, 5, 6, 7], "samples": [300, 300, 300, 300, 250, 200]},
+    {"world": {"kind": "rule", "rule": "fork2", "gens": 12}, "world_seeds": [0, 1, 2, 3], "R": [2, 3, 4, 5, 6, 7], "samples": [300, 300, 300, 300, 250, 200]}
+  ]
+}

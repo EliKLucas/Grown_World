@@ -73,11 +73,77 @@ def rewired(gens, swaps_per_edge, seed):
     return out
 
 
+# Step 5: other rewrite rules. Each rule rewrites two binary relations into new ones, on the
+# same substrate as the grown world (start from two self-loops on one node, rewrite a
+# maximal set of disjoint matches per generation, drop self-loops and repeated edges at
+# the end). "fork" matches {{x,y},{x,z}} (two relations from the same node), "chain"
+# matches {{x,y},{y,z}}. w and v are new nodes. All three keep mean degree 4, like the
+# grown world, so only the way the world grows differs.
+RULES = {
+    # {{x,y},{y,z}} -> {{w,y},{y,z},{z,w},{x,w}}
+    "chain": ("chain", ["wy", "yz", "zw", "xw"]),
+    # {{x,y},{x,z}} -> {{y,z},{y,w},{z,w},{x,w}}
+    "fork": ("fork", ["yz", "yw", "zw", "xw"]),
+    # {{x,y},{x,z}} -> {{x,z},{x,w},{y,w},{z,w},{w,v},{y,v}}
+    "fork2": ("fork", ["xz", "xw", "yw", "zw", "wv", "yv"]),
+    # the grown world's own rule, for checking this engine against B.grown_adj
+    "wolfram": ("fork", ["xz", "xw", "yw", "zw"]),
+}
+
+
+def rule_world(rule, gens, seed):
+    """World grown for `gens` generations by RULES[rule].
+
+    Question it answers (Step 5): does theta follow effective dimension for worlds grown
+    by other rules, or is the grown world's agreement with the lattice line special to
+    its rule?"""
+    lhs, rhs = RULES[rule]
+    rnd = random.Random(f"rule-{rule}-{seed}")
+    edges = {0: (0, 0), 1: (0, 0)}
+    next_edge, next_node = 2, 1
+    new_vars = [c for c in "wv" if any(c in pair for pair in rhs)]
+    for _ in range(gens):
+        ids = list(edges)
+        rnd.shuffle(ids)
+        by_first = {}
+        for e in ids:
+            by_first.setdefault(edges[e][0], []).append(e)
+        matches = []
+        if lhs == "fork":
+            for group in by_first.values():
+                for i in range(0, len(group) - 1, 2):
+                    matches.append((group[i], group[i + 1]))
+        else:
+            used = set()
+            for e1 in ids:
+                if e1 in used:
+                    continue
+                for e2 in by_first.get(edges[e1][1], ()):
+                    if e2 != e1 and e2 not in used:
+                        matches.append((e1, e2)); used.update((e1, e2))
+                        break
+        for e1, e2 in matches:
+            x, y = edges[e1]
+            z = edges[e2][1]
+            var = {"x": x, "y": y, "z": z}
+            for c in new_vars:
+                var[c] = next_node; next_node += 1
+            del edges[e1], edges[e2]
+            for a, b in rhs:
+                edges[next_edge] = (var[a], var[b]); next_edge += 1
+    nbrs = {}
+    for u, v in edges.values():
+        if u != v:
+            nbrs.setdefault(u, set()).add(v); nbrs.setdefault(v, set()).add(u)
+    return {u: sorted(nbrs[u]) for u in sorted(nbrs)}
+
+
 BUILDERS = {
     "grown": lambda p, s: B.grown_adj(p["gens"], seed=s),
     "lattice": lambda p, s: lattice_adj(p["L"], p["d"]),          # seed unused
     "diluted3d": lambda p, s: diluted_3d(p["L"], p["keep"], s),
     "rewired": lambda p, s: rewired(p["gens"], p["swaps"], s),
+    "rule": lambda p, s: rule_world(p["rule"], p["gens"], s),
 }
 
 

@@ -1,0 +1,8 @@
+{
+  "description": "Step 5 pilot (timing only, separate file): three other rewrite rules at R = 6 and 7, 4 samples each on one world.",
+  "points": [
+    {"world": {"kind": "rule", "rule": "chain", "gens": 17}, "world_seeds": [0], "R": [6, 7], "samples": 4},
+    {"world": {"kind": "rule", "rule": "fork", "gens": 17}, "world_seeds": [0], "R": [6, 7], "samples": 4},
+    {"world": {"kind": "rule", "rule": "fork2", "gens": 12}, "world_seeds": [0], "R": [6, 7], "samples": 4}
+  ]
+}
