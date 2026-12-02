@@ -67,7 +67,8 @@ Run everything from inside this folder (the scripts import each other).
   has a θ that climbs with it, near the lattice line.
 - `reports/step5_rules.md`: three other rewrite rules at R ≤ 7. `chain` and `fork` sit on
   the lattice line; `fork2` is 2.8σ below it at R 2–4 (and 3.6σ below `fork` at the same
-  dimension), within about 1σ at larger radii. Small-R bias depends on local structure.
+  dimension), within about 1σ at larger radii. A 3D lattice with the same "ears" as
+  `fork2` sits on the line, so the ears don't explain it; the departure is unexplained.
 - `reports/methods_and_results.md`: short self-contained note: the method, its
   calibration, and the results with their limits.
 - `predictions/`: predictions written and committed before the matching data was taken.

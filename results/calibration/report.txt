@@ -84,6 +84,14 @@ rule: fork2  [rule(gens=12,rule=fork2)]  worlds [0, 1, 2, 3]
     4-7        4  1050    +0.685 ± 0.156     +0.693 ± 0.156   3.300 ± 0.023             0.234
     5-7        3   750    +0.597 ± 0.259     +0.647 ± 0.261   3.350 ± 0.027             0.360
 
+3D lattice with ears on 15% of bonds  [eared3d(L=24,ears=0.15)]  worlds [0, 1]
+    window radii     n   theta (weighted)   theta (unweighted)          d_eff  err incl. worlds
+    2-4        3   900    +0.660 ± 0.091     +0.660 ± 0.092   3.035 ± 0.011             0.107
+    3-4        2   600    +0.520 ± 0.222     +0.520 ± 0.222   3.092 ± 0.010             0.391
+    3-6        4   920    +0.250 ± 0.108     +0.273 ± 0.113   3.087 ± 0.008             0.111
+    4-7        3   620    +0.099 ± 0.212     +0.226 ± 0.212   3.089 ± 0.006             0.287
+    5-7        2   320    +1.184 ± 0.521     +1.184 ± 0.521   3.083 ± 0.008             0.584
+
 Lattice line: what a lattice of the same effective dimension gives at the same radii
 (linear in d between the two nearest lattices; 'extrap' = outside them; error from
 the two lattice points only)
@@ -92,6 +100,7 @@ the two lattice points only)
   rule: chain                    2-4     2.36   +0.28 ± 0.27   -0.14 ± 0.11   -0.42 ± 0.29    1.4 extrap
   rule: fork                     2-4     2.92   +0.65 ± 0.14   +0.71 ± 0.11   +0.07 ± 0.17    0.4 
   rule: fork2                    2-4     2.92   +0.64 ± 0.14   +0.15 ± 0.11   -0.49 ± 0.17    2.8 
+  3D lattice with ears on 15% of bonds   2-4     3.04   +0.72 ± 0.11   +0.66 ± 0.09   -0.06 ± 0.14    0.4 
   3D diluted to degree 4         3-6     3.16   +0.45 ± 0.12   +0.66 ± 0.11   +0.20 ± 0.16    1.2 extrap
   grown world                    3-6     2.67   +0.24 ± 0.08   +0.31 ± 0.10   +0.07 ± 0.13    0.6 
   grown, 2% of edges swapped     3-6     3.74   +0.71 ± 0.20   +0.75 ± 0.15   +0.04 ± 0.25    0.2 extrap
@@ -99,10 +108,12 @@ the two lattice points only)
   rule: chain                    3-6     2.48   +0.15 ± 0.07   +0.09 ± 0.11   -0.06 ± 0.13    0.5 
   rule: fork                     3-6     3.39   +0.55 ± 0.15   +0.68 ± 0.11   +0.13 ± 0.19    0.7 extrap
   rule: fork2                    3-6     3.19   +0.47 ± 0.13   +0.29 ± 0.11   -0.18 ± 0.17    1.1 extrap
+  3D lattice with ears on 15% of bonds   3-6     3.09   +0.42 ± 0.12   +0.25 ± 0.11   -0.17 ± 0.16    1.1 extrap
   3D diluted to degree 4         4-7     3.20   +0.37 ± 0.22   +0.44 ± 0.13   +0.07 ± 0.26    0.3 extrap
   grown world                    4-7     2.74   +0.26 ± 0.14   +0.14 ± 0.14   -0.12 ± 0.19    0.6 
   grown, 2% of edges swapped     4-7     4.27   +0.63 ± 0.46   +1.10 ± 0.20   +0.47 ± 0.50    0.9 extrap
   rule: chain                    4-7     2.54   +0.21 ± 0.12   +0.10 ± 0.18   -0.11 ± 0.21    0.5 
   rule: fork                     4-7     3.63   +0.48 ± 0.31   +0.52 ± 0.14   +0.04 ± 0.34    0.1 extrap
   rule: fork2                    4-7     3.30   +0.40 ± 0.24   +0.69 ± 0.16   +0.29 ± 0.28    1.0 extrap
+  3D lattice with ears on 15% of bonds   4-7     3.09   +0.35 ± 0.20   +0.10 ± 0.21   -0.25 ± 0.29    0.9 extrap
 

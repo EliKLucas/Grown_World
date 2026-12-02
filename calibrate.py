@@ -55,6 +55,8 @@ FAMILIES = [  # label, family name, spec, colour, marker
      {"kind": "rule", "rule": "fork", "gens": 17}, "#e377c2", "X"),
     ("rule: fork2", "rule(gens=12,rule=fork2)",
      {"kind": "rule", "rule": "fork2", "gens": 12}, "#bcbd22", "*"),
+    ("3D lattice with ears on 15% of bonds", "eared3d(L=24,ears=0.15)",
+     {"kind": "eared3d", "L": 24, "ears": 0.15}, "#222222", "h"),
 ]
 # Windows [lo, hi]. A world is fitted on a window only if it has data at lo and at hi or
 # hi - 1 (the 2D lattice was run at even radii above 4), and at least 2 radii in between.
@@ -216,7 +218,7 @@ def main():
                 del byR[R]
         seeds = sorted({w for R in byR for w in byR[R]}, key=str)
         r_max = max(R for _, R in WINDOWS) + 2
-        if spec["kind"] == "diluted3d":
+        if spec["kind"] in ("diluted3d", "eared3d"):
             r_max = min(r_max, spec["L"] // 2)
         shells = shells_for(spec, seeds, r_max, rng)
         say(f"{label}  [{fam}]  worlds {seeds}")

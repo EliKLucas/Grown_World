@@ -76,14 +76,40 @@ Every other comparison is within 1.4σ of the line (`report.txt`):
   moves from −2.8σ (R 2–4) to −1.1σ (R 3–6) to +1.0σ (R 4–7). Its θ rises from +0.15 to
   +0.69 while its dimension only goes from 2.92 to 3.30.
 - **What is different about `fork2`.** 31% of its nodes have degree 2. The grown world
-  and `chain` have none, and `fork` has 3%. A degree-2 node joins two bonds in series and
-  acts like one weaker bond. That is a plausible cause of an extra small-size effect.
-  - Untested.
-  - It could be tested cheaply with a 3D lattice whose bonds are partly subdivided by
-    degree-2 nodes. That has known 3D physics, so if it also reads low at R 2–4, the
-    decoration explains `fork2`.
+  and `chain` have none, and `fork` has 3%. *Correction (2026-12-01):* this report first
+  said these nodes join two bonds in series. They do not. 98.6% of them are "ears": each
+  is joined to both ends of an existing bond, making a triangle hanging on that bond.
+- **The ears do not explain it** (control below, prediction committed first).
 - **The dimension itself is least reliable at r ≤ 4** (Step 1), so part of the mismatch
   could be in d_S rather than in θ.
+
+## Control: a 3D lattice with the same ears
+
+*Question it answers: is `fork2`'s low θ at R 2–4 caused by its ears?* A 3D lattice
+(L = 24) where each bond gets an ear with probability 0.15 (`worlds.eared_3d`), giving 31%
+ear nodes like `fork2`. Its large-scale physics is 3D. Two worlds, R = 2–6 (300, 300, 300,
+200, 120 samples), 1,220 exact solves, **no timeouts**, 70 min on 12 threads
+(`plans/step5_ears.json`). The test was committed before the run (addendum in
+`predictions/step5_rules.md`, commit 7b6efe5).
+
+| Window | d_S | lattice line | eared lattice θ | difference | `fork2` difference |
+|---|---|---|---|---|---|
+| **R 2–4 (the test)** | 3.04 | +0.72 ± 0.11 | +0.66 ± 0.09 | −0.06 ± 0.14 (0.4σ) | −0.49 ± 0.17 (2.8σ) |
+| R 3–6 | 3.09 | +0.42 ± 0.12 (extrap.) | +0.25 ± 0.11 | −0.17 ± 0.16 (1.1σ) | −0.18 ± 0.17 (1.1σ) |
+| R 4–6 (no R = 7) | 3.09 | +0.35 ± 0.20 (extrap.) | +0.10 ± 0.21 | −0.25 ± 0.29 (0.9σ) | +0.29 ± 0.28 (1.0σ) |
+
+- **Verdict by the committed rule: the ears do not explain `fork2`.** The eared lattice is
+  0.4 errors from the line at R 2–4, inside the "within 1 error" band. It also agrees
+  with the plain 3D lattice there (+0.59 ± 0.15).
+- I had put 55% on the ears explaining it; they don't. So `fork2`'s low reading at R 2–4
+  is still unexplained. What remains different about `fork2` is how its ball grows and
+  how its ears are arranged, not their number. (In `fork2` each rewrite hangs its ear v on the new
+  bond y–w it has just made, so its ears follow the growth history rather than sitting at
+  random.)
+- One radius (R = 4) shows a world-to-world difference in the eared lattice (Kruskal–
+  Wallis p = 0.01; other radii p ≥ 0.21). With five radii tested this is not
+  surprising; the bootstrap that also resamples worlds gives ±0.11 at R 2–4 instead of
+  ±0.09, and the verdict is the same.
 
 ## What it changes
 
@@ -115,4 +141,6 @@ Every other comparison is within 1.4σ of the line (`report.txt`):
 - **The lattice line above d = 3 rests on one 4D window (R 2–4)**, the window now shown to
   depend on local structure.
 - **`fork` and `fork2` beyond R 2–4 are compared with an extrapolated line.**
-- **The degree-2 explanation is a hypothesis.** It is untested.
+- **The ears were the one explanation tested, and it failed.** `fork2`'s departure at
+  R 2–4 is unexplained. It could also be a 1-in-70 chance excursion, though the 3.6σ
+  difference from `fork` at the same dimension makes that less likely.

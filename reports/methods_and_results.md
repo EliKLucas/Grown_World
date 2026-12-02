@@ -30,6 +30,7 @@ were analysed.
 | grown, 2% swapped | 2% of edge pairs exchanged, degrees kept | dimension pushed up (3.7–5.1) with short loops kept |
 | grown, fully rewired | edges exchanged until random, degrees kept | same degrees, no short loops |
 | `chain`, `fork`, `fork2` | three other rewrite rules (Step 5), mean degree 4 | is the grown world's rule special? |
+| 3D with ears | 3D lattice, a node joined to both ends of 15% of bonds | does `fork2`'s local decoration change θ? |
 
 **Effective dimension.** *Question it answers: how fast does a ball grow around a typical
 point, at a given radius?* We use the shell estimator
@@ -63,7 +64,7 @@ one XOR variable per bond), solved by HiGHS to a proven optimum (relative gap 0)
 that hit the time limit are recorded, never dropped, and re-solved with a longer limit.
 At R = 11–13, balls in the larger half of each radius average 13–80% more |ΔE| than the
 smaller half, so dropping the slow (large) samples would bias θ low. Every sample in the
-fits below is solved exactly. In total there are about 13,000 samples: 8,318 new, plus
+fits below is solved exactly. In total there are about 14,300 samples: 9,538 new, plus
 4,771 earlier ones re-imported with their seeds recovered.
 
 **Comparing worlds.** The method is biased at small R, and the bias drifts with R even at
@@ -108,6 +109,7 @@ compared with lattices at the same radii.
 | `fork` | R 2–4 | 2.92 | +0.65 ± 0.14 | +0.71 ± 0.11 | +0.07 ± 0.17 |
 | `fork2` | R 2–4 | 2.92 | +0.64 ± 0.14 | +0.15 ± 0.11 | **−0.49 ± 0.17** |
 | `fork2` | R 3–6 | 3.19 | +0.47 ± 0.13 (extrap.) | +0.29 ± 0.11 | −0.18 ± 0.17 |
+| 3D with ears (control) | R 2–4 | 3.04 | +0.72 ± 0.11 | +0.66 ± 0.09 | −0.06 ± 0.14 |
 
 (Selected rows. All windows are in `results/calibration/report.txt`.)
 
@@ -118,8 +120,10 @@ from 2.4 to 4.3.
 **`fork2` departs.** It is 2.8 errors below the line at R 2–4, and 3.6 errors below
 `fork`, which has the same dimension at the same radii. The gap closes at R 3–6 and 4–7,
 where the comparisons are extrapolated and the errors larger. 31% of `fork2`'s nodes have
-degree 2, against 0–3% in the other worlds. Bonds in series through such nodes are a
-plausible, untested source of an extra small-size effect.
+degree 2, against 0–3% in the other worlds, and almost all are "ears" (a node joined to
+both ends of one bond). A control tested that: a 3D lattice with ears on 15% of its bonds
+(31% ear nodes, like `fork2`) reads +0.66 ± 0.09 at R 2–4, 0.4 errors from the line. So
+the ears are not the cause, and `fork2`'s departure is unexplained.
 
 **Conclusion.** At R ≥ 3–4 no loopy world tested departs from "θ follows effective
 dimension". At R 2–4, local structure can shift θ by about 0.5 at fixed dimension.
@@ -166,7 +170,7 @@ comparison at these radii.
 
 - **Predictions were committed before the data they concerned were analysed.** They are
   in `predictions/`: Step 1 at 9e3e6fc; Step 3 at 2d8ff67, with an addendum at 4745394;
-  Step 5 at 65b1801. No prediction was written for Step 4, and its 2%-swap control was
+  Step 5 at 65b1801, with an addendum for the ears control at 7b6efe5. No prediction was written for Step 4, and its 2%-swap control was
   added after seeing the full-rewiring result.
 - **Raw results are append-only, one JSON line per sample**, in `results/stiffness.jsonl`
   and `results/legacy.jsonl`. Each line records the world, seed, centre, radius, both
