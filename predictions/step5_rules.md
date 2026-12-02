@@ -56,3 +56,28 @@ dimension.
 the line. So only deviations larger than about 0.3–0.4 could be detected: this tests for
 large departures from the line, not small ones. The R 2–4 line rests on a single 4D
 window, the least checked part of the calibration.
+
+## Addendum: control for `fork2` (2026-12-01, after the Step 5 results, before this run)
+
+Step 5 found `fork2` 2.8σ below the lattice line at R 2–4. Its unusual feature is that 31% of
+its nodes have degree 2. Checking before this control: 98.6% of those sit on a triangle.
+Each is an "ear" joined to both ends of an existing bond, not a node splitting a bond in
+two (so `reports/step5_rules.md` describes the mechanism wrongly; it will be corrected).
+
+**Control.** A 3D lattice (L = 24) where each bond gets an ear with probability 0.15
+(`worlds.eared_3d`). That gives 31% ear nodes, matching `fork2`, on a world whose
+large-scale physics is 3D. Its d_S over R 2–4 is 3.06 (preview), between the 3D and 4D
+lattices, so the line there is interpolated: about +0.73. The plain 3D lattice reads +0.59
+there. Plan `plans/step5_ears.json`: R 2–6, two worlds.
+
+**Test (R 2–4).**
+- *Ears explain `fork2`*: the eared lattice reads at least 2 combined errors below the
+  line.
+- *Ears do not explain it*: it reads within 1 error of the line.
+- *Inconclusive*: between 1 and 2 errors.
+
+Secondary: if the ears explain it, the deficit should shrink at R 3–6 and 4–7, as it did
+for `fork2`.
+
+**My expectation.** About 55% that the ears explain it. About 30% that they don't (then
+`fork2`'s departure stays unexplained). About 15% inconclusive.

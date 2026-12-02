@@ -73,6 +73,27 @@ def rewired(gens, swaps_per_edge, seed):
     return out
 
 
+def eared_3d(L, ear_prob, seed):
+    """3D periodic lattice where each bond, with probability `ear_prob`, gets an "ear": a
+    new node joined to both ends of the bond (a triangle hanging on the bond). Distances
+    between lattice nodes are unchanged; the ears are degree-2 nodes.
+
+    Question it answers (Step 5 control): `fork2` reads a low theta at R = 2-4, and 31% of
+    its nodes are degree-2 nodes sitting on a triangle, exactly like these ears. Does a
+    lattice with known 3D physics, decorated the same way, also read low at small R?
+    ear_prob = 0.15 gives 31% ear nodes, matching fork2."""
+    adj = {u: list(v) for u, v in B.lattice_adj(L, 3).items()}
+    rnd = random.Random(f"ears-{seed}")
+    nxt = len(adj)
+    for u in range(L ** 3):
+        for v in list(adj[u]):
+            if u < v and v < L ** 3 and rnd.random() < ear_prob:
+                adj[nxt] = [u, v]
+                adj[u].append(nxt); adj[v].append(nxt)
+                nxt += 1
+    return adj
+
+
 # Step 5: other rewrite rules. Each rule rewrites two binary relations into new ones, on the
 # same substrate as the grown world (start from two self-loops on one node, rewrite a
 # maximal set of disjoint matches per generation, drop self-loops and repeated edges at
@@ -144,6 +165,7 @@ BUILDERS = {
     "diluted3d": lambda p, s: diluted_3d(p["L"], p["keep"], s),
     "rewired": lambda p, s: rewired(p["gens"], p["swaps"], s),
     "rule": lambda p, s: rule_world(p["rule"], p["gens"], s),
+    "eared3d": lambda p, s: eared_3d(p["L"], p["ears"], s),
 }
 
 
@@ -158,7 +180,7 @@ def family(spec):
 def check_radius(spec, R):
     """Return a problem string if radius R is invalid for this world, else None.
     On a periodic lattice a ball must not wrap around and touch itself."""
-    if spec["kind"] in ("lattice", "diluted3d") and spec["L"] < 2 * R + 2:
+    if spec["kind"] in ("lattice", "diluted3d", "eared3d") and spec["L"] < 2 * R + 2:
         return f"{family(spec)}: L={spec['L']} too small for R={R} (need L >= {2 * R + 2})"
     return None
 
