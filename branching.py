@@ -35,6 +35,8 @@ relation sets inside the region (undirected, ignoring repeats and self-loops):
 
     python branching.py --check        engine check only (geometry, group sizes)
     python branching.py                full measurement -> results/branching/
+    python branching.py --long --horizon 11
+                                       the same single-event splits followed further
 """
 import argparse
 import hashlib
@@ -232,15 +234,78 @@ def measure(seeds, g0, horizon, radii, n_anchors, n_splits, log):
     return rows
 
 
+def long_one(args):
+    """Single-difference branches of one world, followed far: only whole-world numbers
+    per generation. Same splits as measure() (same random draws), so t = 1..6 must
+    reproduce the first run exactly."""
+    seed, g0, horizon, n_splits = args
+    rng = np.random.default_rng(1000 + seed)
+    base = grow(g0, seed)
+    adj0, _ = undirected(base)
+    pre = sorted(adj0); old = set(pre)
+    rng.choice(len(pre), min(300, len(pre)), replace=False)     # anchors, as in measure()
+    groups = defaultdict(list)
+    for x, y in base:
+        groups[x].append(y)
+    cands = [x for x, ys in groups.items() if len(set(ys)) >= 2]
+    rows = []
+    for si in rng.choice(len(cands), min(n_splits, len(cands)), replace=False):
+        s = cands[si]
+        mine = [(x, y) for x, y in base if x == s]
+        ref = sorted(step(mine, g0, seed, lambda x: 0)); salt = 1
+        while sorted(step(mine, g0, seed, lambda x: salt)) == ref:
+            salt += 1
+        d_s = ball(adj0, s, 50)
+        a = b = base
+        for g in range(g0, g0 + horizon):
+            a = step(a, g, seed, lambda x: 0)
+            b = step(b, g, seed, lambda x, g=g: salt if (g == g0 and x == s) else 0)
+            _, ra = undirected(a); _, rb = undirected(b)
+            diff = ra ^ rb
+            union = len(ra) + len(rb) - len(ra & rb) if len(diff) else len(ra)
+            touched = {u for e in diff for u in e if u in old}
+            pocket_nodes = {u for e in diff for u in e}
+            nodes = len({u for e in ra for u in e})
+            rows.append(dict(seed=seed, split=s, t=g - g0 + 1, n_diff=len(diff), union=union,
+                             share=len(diff) / union, old_touched=len(touched),
+                             front=max((d_s.get(u, -1) for u in touched), default=-1),
+                             pocket_nodes=len(pocket_nodes), nodes=nodes))
+            del ra, rb, diff
+    return rows
+
+
+def main_long(seeds, g0, horizon):
+    from multiprocessing import Pool
+    os.makedirs(OUT, exist_ok=True)
+    path = os.path.join(OUT, "long.jsonl")
+    if os.path.exists(path):
+        sys.exit(f"{path} exists; refusing to overwrite")
+    commit = subprocess.run(["git", "-c", "safe.directory=*", "rev-parse", "--short=12", "HEAD"],
+                            capture_output=True, text=True).stdout.strip()
+    t0 = time.time()
+    with Pool(len(seeds)) as pool:
+        parts = pool.map(long_one, [(s, g0, horizon, 10) for s in seeds])
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(json.dumps(dict(meta=dict(commit=commit, seeds=seeds, g0=g0, horizon=horizon))) + "\n")
+        for part in parts:
+            for r in part:
+                f.write(json.dumps(r) + "\n")
+    print(f"wrote {path} in {(time.time() - t0) / 60:.1f} min")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2, 3])
     ap.add_argument("--g0", type=int, default=12)
     ap.add_argument("--horizon", type=int, default=6)
+    ap.add_argument("--long", action="store_true",
+                    help="single-difference branches only, whole-world numbers, far horizon")
     args = ap.parse_args()
     if args.check:
         return check()
+    if args.long:
+        return main_long(args.seeds, args.g0, args.horizon)
     os.makedirs(OUT, exist_ok=True)
     path = os.path.join(OUT, "rows.jsonl")
     if os.path.exists(path):

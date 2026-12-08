@@ -63,3 +63,37 @@ situation is the same. Four worlds, split at generation 12 (about 1,800 nodes), 
   multiway system that branches one event at a time is closer to **single**.
 - The worlds are small at the split (about 1,800 nodes), so regions of radius 3 are a
   noticeable part of the world.
+
+## Addendum: does a pocket take over? (2026-12-08, after the 6-generation results, before the longer run)
+
+**Known when this was written** (`reports/branching.md`). The share of the world's relations
+that differ between single-event siblings was 0.16, 0.36, 0.61, 0.85, 1.07 and 1.28% at
+t = 1 to 6. Its growth factor per generation was 2.25, 1.69, 1.39, 1.26 and 1.20, falling
+each time. The changed pre-existing nodes stop at 1 to 3 steps from the event, and the
+difference lives in new growth downstream of it.
+
+**Run.** The same 40 splits followed to t = 11 (generation 23, about 3 million relations),
+with only whole-world numbers (`python branching.py --long --horizon 11`). Its t = 1–6 must
+reproduce the first run exactly; that is a check.
+
+**Two hypotheses.**
+- **Saturation.** Once the changed old nodes stop growing, the pocket is just what grows
+  out of a fixed small set of nodes. In a growing process like this, such a lineage tends
+  to keep a roughly fixed share of the world, like a Pólya urn. Then the growth factor
+  should fall toward 1 geometrically, and the share should level off at a few percent
+  (extrapolating the trend: about 2% at t = 11).
+- **Slow unbounded growth.** The growth factor falls only like 1 + c/t, so the share keeps
+  rising as a power of t (about 2.4% at t = 11). It would still take over eventually, after
+  hundreds of generations.
+
+**Test.** The geometric-mean growth factor of the mean share from t = 9 to t = 11:
+- below 1.07: favours saturation;
+- above 1.09: favours slow unbounded growth;
+- between 1.07 and 1.09: inconclusive.
+
+**Predictions.**
+1. Saturation 55%, slow unbounded growth 30%, inconclusive 15%.
+2. The changed pre-existing nodes stay within 3 steps of the event through t = 11, in every
+   split. (80%)
+3. No split's differing share exceeds 10% at t = 11. (85%)
+4. Either way, no pocket takes over within reach of this machine.
