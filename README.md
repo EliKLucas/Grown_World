@@ -71,6 +71,10 @@ Run everything from inside this folder (the scripts import each other).
   `fork2` sits on the line, so the ears don't explain it; the departure is unexplained.
 - `reports/methods_and_results.md`: short self-contained note: the method, its
   calibration, and the results with their limits.
+- `reports/branching.md`: branching histories (`branching.py`). Sibling branches that
+  choose independently share nothing locally after 2–3 generations. Branches that differ by
+  one event stay identical except in a pocket of new growth downstream of that event,
+  because the rule's relations pass influence in one direction only.
 - `predictions/`: predictions written and committed before the matching data was taken.
 
 ## Results so far
