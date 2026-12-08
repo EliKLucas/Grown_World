@@ -76,6 +76,11 @@ Run everything from inside this folder (the scripts import each other).
   one event stay identical except in a pocket of new growth downstream of that event,
   because the rule's relations pass influence in one direction only. Followed to 11
   generations, the pocket levels off at about 2% of the world.
+- `reports/causal_invariance.md` (`causal_invariance.py`): the grown world's rule is not
+  causally invariant: its causal graph depends on the update order (counterexample at the
+  second layer of events), and so does the dimension of space (2.7 updating by
+  generations, 2.9 one event at a time). States still mostly reconverge (85–96% of
+  competing pairs in small worlds). So no relativity in the Wolfram–Gorard sense.
 - `predictions/`: predictions written and committed before the matching data was taken.
 
 ## Results so far

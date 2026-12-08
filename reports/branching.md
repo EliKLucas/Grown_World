@@ -18,6 +18,12 @@ de1440e).
 - The pocket grows faster than the world, but over 6 generations it reaches only 1.3% of
   the relations.
 
+*Note added 2026-12-08 (`reports/causal_invariance.md`).* Overlap here is measured by node
+identity: the same node, made by the same event. Up to relabelling, competing branches of
+this rule mostly reconverge, at least in small worlds: 85–96% of competing event pairs reach
+isomorphic states within 3–4 steps. "Share nothing" below means nothing in common node for
+node, not that the worlds are different in shape.
+
 ## What was run
 
 - **Code:** `branching.py` (method in its docstring), analysed by `analyze_branching.py`.

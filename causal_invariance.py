@@ -74,6 +74,7 @@ class World:
         self.next_node = 1 + max(max(r) for r in rels)
         self.n = Counter()
         self.gap = Counter()
+        self.gap_by_depth = Counter()      # (depth, gap) -> events; used by the analysis
         self.events = 0
         for u, v in rels:
             self.add(u, v, 0)
@@ -108,6 +109,7 @@ class World:
         d = 1 + max(ds)
         self.n[d] += 1
         self.gap[d - 1 - min(ds)] += 1
+        self.gap_by_depth[(d, d - 1 - min(ds))] += 1
         self.events += 1
         for i in ins:
             self.remove(i)

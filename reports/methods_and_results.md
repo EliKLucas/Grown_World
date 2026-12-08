@@ -163,6 +163,10 @@ comparison at these radii.
   the rule families show a detectable difference between their worlds (Kruskal–Wallis
   p ≥ 0.23). For the rewired worlds the bootstrap that also resamples worlds gives errors
   up to about 1.6× larger. No conclusion above changes with the larger errors.
+- **The world depends on the update order.** The rule is not causally invariant
+  (`reports/causal_invariance.md`). Every result here uses generational updating, as in the
+  original code. The same rule updated one event at a time grows a space of effective
+  dimension about 2.9 instead of 2.7 at the same size.
 - **Few rules.** Three other rewrite rules, chosen for having a finite dimension and
   solvable balls, not sampled at random.
 

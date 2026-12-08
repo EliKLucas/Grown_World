@@ -1,0 +1,69 @@
+causal_invariance.py commit 7973981428cc
+
+TEST 1: events per causal depth, n_t, compared only at finished depths
+
+  rule spawn
+     run   events  finished max depth  n_t for t = 1..8 ('.' = not finished)
+      G0    16383        14        14       1      2      4      8     16     32     64    128
+      G1    16383        14        14       1      2      4      8     16     32     64    128
+      G2    16383        14        14       1      2      4      8     16     32     64    128
+      G3    16383        14        14       1      2      4      8     16     32     64    128
+      S0    16383         7        31       1      2      4      8     16     32     64      .
+      S1    16383         3        34       1      2      4      .      .      .      .      .
+      S2    16383         5        36       1      2      4      8     16      .      .      .
+      S3    16383         3        31       1      2      4      .      .      .      .      .
+    pairs of orders that differ at a finished depth: 0 of 28
+
+  rule contract
+     run   events  finished max depth  n_t for t = 1..8 ('.' = not finished)
+      G0     2047       all        14     887    504    280    163     94     51     29     16
+      G1     2047       all        13     883    502    289    158     96     51     31     16
+      G2     2047       all        14     886    506    285    162     92     53     27     16
+      G3     2047       all        13     876    502    288    167     94     54     28     16
+      S0     2047       all        22     702    404    266    188    126     92     64     46
+      S1     2047       all        26     685    422    276    181    125     93     66     46
+      S2     2047       all        22     687    408    278    186    130     99     67     51
+      S3     2047       all        26     685    416    268    185    130    103     72     49
+    pairs of orders that differ at a finished depth: 28 of 28; earliest: G0 vs G1 at t = 1
+
+  rule wolfram
+     run   events  finished max depth  n_t for t = 1..8 ('.' = not finished)
+      G0   130621        19        19       1      2      3      6     11     21     39     71
+      G1   133349        19        19       1      2      3      6     12     20     39     73
+      G2   124583        19        19       1      2      3      6     11     20     38     68
+      G3   138929        19        19       1      2      3      7     12     21     40     76
+      S0   124583        17        54       1      1      2      4      3      5      7      8
+      S1   124583        14        52       1      2      3      4      5      8     12     16
+      S2   124583        16        52       1      1      1      2      3      5      6      8
+      S3   124583        16        52       1      2      2      2      4      7      9     12
+    pairs of orders that differ at a finished depth: 28 of 28; earliest: G0 vs S0 at t = 2
+
+  Predictions
+    1  differs between some orders at a finished depth: HOLDS
+    1a G vs S differ at a finished depth <= 3: HOLDS
+    1b G seeds differ among themselves at a finished depth <= 6: HOLDS
+    controls: spawn differing pairs 0 (must be 0); contract differing pairs 28 (must be > 0)
+
+  Prediction 3 (rebuilt runs reproduce stored n_t: yes)
+    events in finished layers by gap (how many depths older the older input is than needed): 0 / 1 / 2 / 3+
+    G:  527482 events   0.831  0.157  0.011  0.001
+    S:    2069 events   0.395  0.314  0.146  0.145
+    chi-squared 27349.5, p = 0 -> HOLDS (predicted p < 0.001)
+    after the fact, depths <= 14 only (finished in every run): G: 0.830 0.158 0.011 0.001; S: 0.402 0.336 0.142 0.119; p = 0
+
+  Spatial dimension of the final state (descriptive): d_S over r = 3-7
+    G0: d_S 2.71  (130622 nodes)
+    G1: d_S 2.70  (133350 nodes)
+    G2: d_S 2.72  (124584 nodes)
+    G3: d_S 2.70  (138930 nodes)
+    S0: d_S 2.91  (124584 nodes)
+    S1: d_S 2.89  (124584 nodes)
+    S2: d_S 2.91  (124584 nodes)
+    S3: d_S 2.90  (124584 nodes)
+
+TEST 2: overlapping branch pairs that reconverge within k steps
+  shortcut (control, confluent)        states     48  overlapping pairs     75, resolved     75 (100.0%), by steps {'1': 20, '2': 43, '3': 10, '4': 2};  non-overlapping 77/77 resolved
+  keepfirst (control, not confluent)   states      3  overlapping pairs      1, resolved      0 (  0.0%), by steps {'1': 0, '2': 0, '3': 0};  non-overlapping 0/0 resolved
+  wolfram (grown world), D=3 k=3       states 395617  overlapping pairs   2616, resolved   2237 ( 85.5%), by steps {'1': 1608, '2': 242, '3': 387};  non-overlapping 2460/2460 resolved
+  wolfram (grown world), D=2 k=4       states 291461  overlapping pairs    294, resolved    283 ( 96.3%), by steps {'1': 200, '2': 36, '3': 35, '4': 12};  non-overlapping 152/152 resolved
+  prediction 2 (fewer than half resolve, both settings): FAILS; non-overlapping all resolved in every rule: yes
