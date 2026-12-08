@@ -49,3 +49,21 @@ SINGLE-difference branches: 40 splits
     ... reachable from s along relations at the split                5.9
     old nodes reachable from s along relations at the split          7.2
     old nodes in the world                                        1745.0
+
+LONG RUN: 40 single-event splits followed to t = 11 (branching.py --long, commit 8c855ad0b1c0)
+  check: t = 1-6 differing-relation counts that differ from the first run: 0 (must be 0)
+   t   relations  mean share differing  growth factor  max share  old nodes changed (mean, max)  front max
+   1        6630                 0.16%            nan      0.43%                    4.7,     9          1
+   2       12250                 0.36%          2.262      1.03%                    6.0,    14          2
+   3       22636                 0.61%          1.681      1.58%                    6.3,    14          3
+   4       41866                 0.85%          1.392      2.07%                    6.4,    14          3
+   5       77347                 1.07%          1.267      2.54%                    6.4,    14          3
+   6      142906                 1.28%          1.191      2.89%                    6.4,    14          3
+   7      264022                 1.46%          1.146      3.21%                    6.4,    14          3
+   8      487684                 1.63%          1.116      3.50%                    6.4,    14          3
+   9      900618                 1.79%          1.092      3.77%                    6.4,    14          3
+  10     1663171                 1.92%          1.075      4.02%                    6.4,    14          3
+  11     3071236                 2.04%          1.061      4.24%                    6.4,    14          3
+  test: growth factor per generation, t = 9 to 11: 1.068 (bootstrap over splits ± 0.002) -> favours saturation
+  prediction 2 (old nodes changed stay within 3 steps of the event): HOLDS
+  prediction 3 (no split above 10% at t = 11): HOLDS

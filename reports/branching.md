@@ -121,15 +121,51 @@ the relations.
   similarity proposed earlier, and it turns out to be the natural one: whole-world overlap
   stays above 98.7% for single-event branches. That says little about the observers who
   are inside a pocket.
-- **Open question:** whether a pocket eventually takes over the world. Its share grows by
-  about 0.2 percentage points per generation over these 6 generations, slightly faster than
-  the world. It can't be extrapolated from 6 generations.
+- **A pocket does not take over** (longer run below): its share levels off at a few
+  percent of the world.
+
+## Longer run: the pocket levels off
+
+*Question it answers: does a single-event pocket eventually take over the world?* The same
+40 splits followed to t = 11, when each world has about 3 million relations
+(`python branching.py --long --horizon 11`, 14 min). The test was committed before the run
+(addendum in `predictions/branching.md`, commit 8c855ad). Generations 1–6 reproduce the
+first run exactly (0 mismatches).
+
+![pocket size and growth over 11 generations](../results/branching/branching_long.png)
+
+| generations since split | 6 | 7 | 8 | 9 | 10 | 11 |
+|---|---|---|---|---|---|---|
+| relations in the world | 143,000 | 264,000 | 488,000 | 901,000 | 1.66 M | 3.07 M |
+| mean share differing | 1.28% | 1.46% | 1.63% | 1.79% | 1.92% | 2.04% |
+| growth factor of the share | 1.19 | 1.15 | 1.12 | 1.09 | 1.08 | 1.06 |
+| largest share in any split | 2.89% | 3.21% | 3.50% | 3.77% | 4.02% | 4.24% |
+
+- **The committed test.** The growth factor from t = 9 to 11 is 1.068 ± 0.002. That is below
+  1.07, so by the rule it favours **saturation**. It is only 0.002 below the boundary, so the
+  test on its own is a narrow pass.
+- **The shape is clearer than the threshold** (read after the fact). Each generation, the
+  excess growth (factor − 1) shrinks by a nearly constant ratio, 0.79–0.82. That is the
+  geometric decay expected if the share levels off. Under slow unbounded growth,
+  (factor − 1) × t would stay constant; instead it falls from 1.0 at t = 7 to 0.67 at t = 11.
+  Continuing the geometric decay puts the limit at about 2.6% on average. That is an
+  extrapolation, not a measurement.
+- **The changed old nodes stopped changing at t = 4.** There are 6.4 per split on average,
+  at most 14, and never more than 3 steps from the event. The pocket is what grows out of
+  that fixed handful of nodes. (Predictions 2 and 3 hold: the front stays within 3 steps,
+  and no split exceeds 10%; the largest reaches 4.2%.)
+
+**So:** in this world, two histories that differ by one event stay almost entirely the same.
+They differ in a pocket that settles at a few percent of the world: the descendants of the
+few nodes the event touched. A pocket does not take over. Many separate differences could
+still add up; this run measured one at a time.
 
 ## Caveats
 
 - **Only the relations are compared.** Spins, couplings and observers' beliefs are not part
   of this measurement.
-- **Six generations, small worlds at the split** (about 1,800 nodes).
+- **Small worlds at the split** (about 1,800 nodes). Six generations for the regional
+  measurements, eleven for the whole-world pocket size.
 - **The direction of influence belongs to this rule.** Other rules, such as `chain`, which
   pairs relations end to end, may pass influence both ways. The pocket picture should not be
   assumed for them.

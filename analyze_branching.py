@@ -159,10 +159,82 @@ def main():
         say(f"  P5 (k = 3, predicted within 0.1) -> {'HOLDS' if abs(p5) <= 0.1 else 'FAILS'}")
 
     where(meta, say)
+    if os.path.exists(os.path.join(OUT, "long.jsonl")):
+        long_part(say, ndiff)
 
     with open(os.path.join(OUT, "report.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
     plot(T, ind, ind_med, fronts, grid, dmax)
+
+
+def long_part(say, ndiff_first):
+    """The same single-event splits followed further (branching.py --long): does the
+    pocket level off or keep growing? Tests the addendum in predictions/branching.md."""
+    with open(os.path.join(OUT, "long.jsonl"), encoding="utf-8") as f:
+        meta = json.loads(f.readline())["meta"]
+        rows = [json.loads(l) for l in f]
+    by = defaultdict(dict)
+    for r in rows:
+        by[(r["seed"], r["split"])][r["t"]] = r
+    T = range(1, meta["horizon"] + 1)
+    say(f"\nLONG RUN: {len(by)} single-event splits followed to t = {max(T)} "
+        f"(branching.py --long, commit {meta['commit']})")
+    mism = sum(1 for k, v in ndiff_first.items() for t, n in v.items()
+               if by.get(k, {}).get(t, {}).get("n_diff") != n)
+    say(f"  check: t = 1-6 differing-relation counts that differ from the first run: {mism} "
+        f"(must be 0)")
+    say(f"  {'t':>2}  {'relations':>10}  {'mean share differing':>20}  {'growth factor':>13}  "
+        f"{'max share':>9}  {'old nodes changed (mean, max)':>29}  {'front max':>9}")
+    mean_share = {}
+    for t in T:
+        sh = [v[t]["share"] for v in by.values()]
+        mean_share[t] = float(np.mean(sh))
+        gf = mean_share[t] / mean_share[t - 1] if t > 1 else float("nan")
+        old = [v[t]["old_touched"] for v in by.values()]
+        say(f"  {t:>2}  {np.mean([v[t]['union'] for v in by.values()]):10.0f}  "
+            f"{100 * mean_share[t]:19.2f}%  {gf:13.3f}  {100 * max(sh):8.2f}%  "
+            f"{np.mean(old):21.1f}, {max(old):5d}  {max(v[t]['front'] for v in by.values()):9d}")
+    t1, t2 = max(T) - 2, max(T)
+    g = (mean_share[t2] / mean_share[t1]) ** 0.5
+    rng = np.random.default_rng(1)
+    keys = list(by)
+    boots = []
+    for _ in range(2000):
+        pick = [keys[i] for i in rng.integers(0, len(keys), len(keys))]
+        boots.append((np.mean([by[k][t2]["share"] for k in pick]) /
+                      np.mean([by[k][t1]["share"] for k in pick])) ** 0.5)
+    verdict = ("saturation" if g < 1.07 else "slow unbounded growth" if g > 1.09
+               else "inconclusive")
+    say(f"  test: growth factor per generation, t = {t1} to {t2}: {g:.3f} "
+        f"(bootstrap over splits ± {np.std(boots):.3f}) -> favours {verdict}")
+    say(f"  prediction 2 (old nodes changed stay within 3 steps of the event): "
+        f"{'HOLDS' if all(v[t]['front'] <= 3 for v in by.values() for t in T) else 'FAILS'}")
+    say(f"  prediction 3 (no split above 10% at t = {t2}): "
+        f"{'HOLDS' if all(v[t2]['share'] <= 0.10 for v in by.values()) else 'FAILS'}")
+
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(11, 4.4))
+    for v in by.values():
+        a1.plot(list(T), [100 * v[t]["share"] for t in T], color="grey", alpha=0.3, lw=1)
+    a1.plot(list(T), [100 * mean_share[t] for t in T], "o-", color="#c44e52",
+            label="mean over 40 splits")
+    a1.set_yscale("log")
+    a1.set_xlabel("generations since the split")
+    a1.set_ylabel("share of the world's relations that differ (%)")
+    a1.set_title("Single-event difference: size of the pocket")
+    a1.legend(fontsize=8); a1.grid(alpha=0.3, which="both")
+    gfs = [mean_share[t] / mean_share[t - 1] for t in T if t > 1]
+    a2.plot(list(T)[1:], gfs, "o-", color="#c44e52", label="mean share, ratio to previous generation")
+    a2.axhline(1, color="k", lw=1)
+    a2.axhspan(1.07, 1.09, color="grey", alpha=0.2, label="committed test band (t = 9-11)")
+    a2.set_xlabel("generations since the split")
+    a2.set_ylabel("growth factor of the share per generation")
+    a2.set_title("Is the pocket levelling off?")
+    a2.legend(fontsize=8); a2.grid(alpha=0.3)
+    fig.tight_layout()
+    fig.savefig(os.path.join(OUT, "branching_long.png"), dpi=150)
 
 
 def where(meta, say, seeds=(0, 1), n_splits=10):
